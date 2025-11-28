@@ -1,0 +1,54 @@
+services:
+  # Nginx - Reverse Proxy
+  nginx:
+    image: nginx:alpine
+    container_name: wcm_nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./backend/public:/var/www/backend/public:ro
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - wcm_network
+
+  # Symfony Backend (PHP-FPM)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: wcm_backend
+    volumes:
+      - ./backend:/var/www/backend
+      - backend_vendor:/var/www/backend/vendor
+    environment:
+      DATABASE_URL: sqlite:///%kernel.project_dir%/var/database.sqlite
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      APP_ENV: dev
+    networks:
+      - wcm_network
+
+  # Vue.js Frontend (Vite Dev Server)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: wcm_frontend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      VITE_API_BASE_URL: http://localhost/api
+    ports:
+      - "5174:5173"
+    networks:
+      - wcm_network
+
+networks:
+  wcm_network:
+    driver: bridge
+
+volumes:
+  backend_vendor:

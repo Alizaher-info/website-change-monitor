@@ -1,0 +1,27 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+
+    # Crawler Service
+    App\Service\CrawlerService:
+        arguments:
+            $httpClient: '@http_client'
+
+    # LLM Service mit OpenAI API Key
+    App\Service\LlmService:
+        arguments:
+            $openAiApiKey: '%env(OPENAI_API_KEY)%'
+
+    # Comparison Service
+    App\Service\ComparisonService:
+        arguments:
+            $crawlerService: '@App\Service\CrawlerService'
+            $llmService: '@App\Service\LlmService'

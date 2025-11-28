@@ -1,0 +1,17 @@
+framework:
+    secret: '%env(APP_SECRET)%'
+    http_method_override: false
+    handle_all_throwables: true
+    php_errors:
+        log: true
+
+    http_client:
+        default_options:
+            max_redirects: 7
+            timeout: 30
+            
+when@dev:
+    framework:
+        test: ~
+        session:
+            storage_factory_id: session.storage.factory.mock_file
